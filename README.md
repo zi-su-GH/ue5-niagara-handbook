@@ -55,7 +55,7 @@ python _tools/refold.py             # 按标题层级重排折叠块（幂等）
 
 ## 许可
 
-文档内容（所有 `.md`）采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)：可转载、翻译、改编、商用，注明来源即可。完整法律文本见 [LICENSE](LICENSE)。
+文档内容（所有 `.md`）© 2026 zi-su-GH，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)：可转载、翻译、改编、商用，注明来源即可。完整法律文本见 [LICENSE](LICENSE)。
 
 `_tools/` 下的脚本采用 MIT，见 [LICENSE-MIT](LICENSE-MIT)。
 
