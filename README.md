@@ -55,9 +55,9 @@ python _tools/refold.py             # 按标题层级重排折叠块（幂等）
 
 ## 许可
 
-文档内容（所有 `.md`）采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)：可转载、翻译、改编、商用，注明来源即可。
+文档内容（所有 `.md`）采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)：可转载、翻译、改编、商用，注明来源即可。完整法律文本见 [LICENSE](LICENSE)。
 
-`_tools/` 下的脚本采用 MIT。
+`_tools/` 下的脚本采用 MIT，见 [LICENSE-MIT](LICENSE-MIT)。
 
 文档里的模块名、路径、参数事实来自 Unreal Engine，版权归 Epic Games；本项目只记录这些事实并给出解释与经验判断，与 Epic 无隶属关系。
 
