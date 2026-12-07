@@ -1,0 +1,20 @@
+# 本地备份 / 过程文件，不入库
+cache/
+backup/
+*.zip
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# 历史版本（v0 时期 AI 凭训练知识所写，已被引擎实读重建取代，本地留存但不公开）
+_old_v1/
