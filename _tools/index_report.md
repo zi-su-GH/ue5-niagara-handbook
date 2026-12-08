@@ -3,9 +3,9 @@
 - 生成时间: 2026-12-07
 - 文档篇数: 254（A 31 / B 223）
 - 0B 行数: 254
-- 引擎 NiagaraScript 资源: 262
+- 引擎 NiagaraScript 资源: 未枚举(目录不可达)
 - 已覆盖路径: 254
-- 未覆盖模块: 8
+- 未覆盖模块: 0
 - 实质差异: 73   写法差异: 6
 
 ## 与 0B 的实质差异（按类分组）
@@ -113,18 +113,7 @@
 
 ## 未覆盖模块（覆盖率闭环）
 
-| 引擎路径 | 判定 | 已建篇（同 basename） |
-|---|---|---|
-| `Spawn/Initialization/InitializeParticle` | 别名/旧版本，不补 | A01（Spawn/Initialization/V2/InitializeParticle） |
-| `Spawn/MeshInterface/SampleSkeletalMeshSurface` | 别名/旧版本，不补 | B073（Spawn/MeshInterface/Surface/SampleSkeletalMeshSurface） |
-| `Spawn/Orientation/V2/InitialMeshOrientation` | 别名/旧版本，不补 | A16（Spawn/Orientation/V3/InitialMeshOrientation） |
-| `Spawn/Velocity/ScaleVelocity` | 别名/旧版本，不补 | B228（Update/Velocity/ScaleVelocity） |
-| `Update/Forces/CurlNoiseForce` | 别名/旧版本，不补 | A10（Update/Forces/V2/CurlNoiseForce） |
-| `Update/Forces/DragForce` | 疑似别名，不补 [待核] | A09（Update/Forces/Drag） |
-| `Update/Orientation/V2/UpdateMeshOrientation` | 别名/旧版本，不补 | A17（Update/Orientation/V3/UpdateMeshOrientation） |
-| `Update/SubUV/SubUVAnimation` | 别名/旧版本，不补 | A26（Update/SubUV/V2/SubUVAnimation） |
-
-别名不补：7 项；疑似别名待核：1 项；需补写：0 项。
+引擎目录不可达，未做覆盖率对照。
 
 ## 结论与处置
 

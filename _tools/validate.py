@@ -20,7 +20,9 @@ import sys
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INDEX = "0B_单模块全量索引.md"
+# 目录分组：总纲(00/0A/0B/0C/0E/0F/0G) / A 详版 / B 基础版
+SUBDIRS = ("00_总纲", "A_详版", "B_基础版", "C_参数")
+INDEX = "00_总纲/0B_单模块全量索引.md"
 FOOTER_ANCHOR = "<!-- footer-index -->"
 
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
@@ -28,7 +30,13 @@ DOC_RE = re.compile(r"^([AB])(\d{2,3})_")
 
 
 def md_files():
-    return sorted(f for f in os.listdir(ROOT) if f.endswith(".md"))
+    """返回相对 ROOT 的路径（含子目录），统一用 / 分隔。"""
+    out = [f for f in sorted(os.listdir(ROOT)) if f.endswith(".md")]
+    for d in SUBDIRS:
+        p = os.path.join(ROOT, d)
+        if os.path.isdir(p):
+            out += [f"{d}/{f}" for f in sorted(os.listdir(p)) if f.endswith(".md")]
+    return out
 
 
 def check_links(files):
@@ -36,6 +44,7 @@ def check_links(files):
     total = 0
     for f in files:
         text = open(os.path.join(ROOT, f), encoding="utf-8").read()
+        base = os.path.dirname(os.path.join(ROOT, f))
         for m in LINK_RE.finditer(text):
             dest = m.group(1).strip()
             if dest.startswith(("http://", "https://", "mailto:", "#")):
@@ -44,7 +53,7 @@ def check_links(files):
             if not target:
                 continue
             total += 1
-            if not os.path.exists(os.path.join(ROOT, target)):
+            if not os.path.exists(os.path.normpath(os.path.join(base, target))):
                 line = text[: m.start()].count("\n") + 1
                 errs.append(f"{f}:{line} 链接失效 -> {target}")
     return total, errs
@@ -53,7 +62,7 @@ def check_links(files):
 def doc_numbers(files):
     nums = {}
     for f in files:
-        m = DOC_RE.match(f)
+        m = DOC_RE.match(os.path.basename(f))
         if m:
             nums.setdefault(m.group(1), set()).add(int(m.group(2)))
     return nums
@@ -93,7 +102,7 @@ def check_numbering(files):
 def check_footer(files):
     errs = []
     for f in files:
-        if not DOC_RE.match(f):
+        if not DOC_RE.match(os.path.basename(f)):
             continue
         text = open(os.path.join(ROOT, f), encoding="utf-8").read()
         if FOOTER_ANCHOR not in text:
@@ -102,20 +111,24 @@ def check_footer(files):
 
 
 def check_names(files):
-    return [f for f in files if " " in f]
+    return [f for f in files if " " in os.path.basename(f)]
 
 
 def autofix(files):
     """仅做安全修复: 含空格文件名改为下划线, 并同步全库链接。"""
     fixed = []
     for f in list(files):
-        if " " not in f:
+        name = os.path.basename(f)
+        if " " not in name:
             continue
-        new = f.replace(" ", "_")
-        if os.path.exists(os.path.join(ROOT, new)):
+        d = os.path.dirname(f)
+        new = name.replace(" ", "_")
+        src = os.path.join(ROOT, f)
+        dst = os.path.join(ROOT, d, new)
+        if os.path.exists(dst):
             continue
-        os.rename(os.path.join(ROOT, f), os.path.join(ROOT, new))
-        old_refs = {f, f.replace(" ", "%20")}
+        os.rename(src, dst)
+        old_refs = {name, name.replace(" ", "%20")}
         for g in md_files():
             p = os.path.join(ROOT, g)
             t = open(p, encoding="utf-8").read()
@@ -124,7 +137,7 @@ def autofix(files):
                 t = t.replace("(" + old + ")", "(" + new + ")")
             if t != o:
                 open(p, "w", encoding="utf-8", newline="").write(t)
-        fixed.append(f"{f} -> {new}")
+        fixed.append(f"{f} -> {os.path.join(d, new)}")
     return fixed
 
 
@@ -139,7 +152,7 @@ def main():
     foot_errs = check_footer(files)
     name_errs = check_names(files)
 
-    docs = [f for f in files if DOC_RE.match(f)]
+    docs = [f for f in files if DOC_RE.match(os.path.basename(f))]
 
     def report(title, errs, detail=""):
         if errs:

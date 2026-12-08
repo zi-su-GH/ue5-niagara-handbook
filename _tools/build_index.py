@@ -37,11 +37,19 @@ GROUP_RE = re.compile(r"Add 分组\s*([^·\n]+)")
 STAGE_RE = re.compile(r"[①②③④⑤⑥⑦]")
 
 
+SUBDIRS = ("00_总纲", "A_详版", "B_基础版", "C_参数")
+
+
 def doc_files():
+    """返回相对 ROOT 的路径（含子目录），统一用 / 分隔。"""
     out = []
-    for f in sorted(os.listdir(ROOT)):
-        if f.endswith(".md") and FILE_RE.match(f):
-            out.append(f)
+    for d in SUBDIRS:
+        p = os.path.join(ROOT, d)
+        if not os.path.isdir(p):
+            continue
+        for f in sorted(os.listdir(p)):
+            if f.endswith(".md") and FILE_RE.match(f):
+                out.append(f"{d}/{f}")
     return out
 
 
@@ -76,7 +84,8 @@ def parse_doc(fname):
     lines = text.split("\n")
     h1 = next((l for l in lines if l.startswith("# ")), "")
     body = h1[2:].strip()
-    code = FILE_RE.match(fname).group(0)[:-1]
+    base = os.path.basename(fname)
+    code = FILE_RE.match(base).group(0)[:-1]
 
     if " · " in body:
         rest = body.split(" · ", 1)[1]
@@ -146,13 +155,14 @@ def parse_doc(fname):
         "可用阶段名": [STAGE_NO.get(s, "") for s in stages],
         "分组": group,
         "详细度": detail,
-        "文件名": fname,
+        "文件名": os.path.basename(fname),
+        "路径": fname,
     }
 
 
 def parse_0b():
     """0B 表行 -> {编号: {英文名, 分组, 阶段[], 详细度}}"""
-    p = os.path.join(ROOT, "0B_单模块全量索引.md")
+    p = os.path.join(ROOT, "00_总纲", "0B_单模块全量索引.md")
     rows = {}
     if not os.path.exists(p):
         return rows
@@ -280,20 +290,20 @@ def main():
     with open(os.path.join(ROOT, "modules_index.json"), "w", encoding="utf-8", newline="") as f:
         json.dump({
             "generated_by": "_tools/build_index.py",
-            "schema_version": 1,
+            "schema_version": 2,
             "count": len(index),
-            "fields": ["编号", "中文名", "英文名", "资源路径", "可用阶段", "可用阶段名", "分组", "详细度", "文件名"],
+            "fields": ["编号", "中文名", "英文名", "资源路径", "可用阶段", "可用阶段名", "分组", "详细度", "文件名", "路径"],
             "modules": sorted(index, key=lambda x: (x["编号"][0], int(x["编号"][1:]))),
         }, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
     with open(os.path.join(ROOT, "modules_index.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["编号", "中文名", "英文名", "资源路径", "可用阶段", "可用阶段名", "分组", "详细度", "文件名"])
+        w.writerow(["编号", "中文名", "英文名", "资源路径", "可用阶段", "可用阶段名", "分组", "详细度", "文件名", "路径"])
         for it in sorted(index, key=lambda x: (x["编号"][0], int(x["编号"][1:]))):
             w.writerow([it["编号"], it["中文名"], it["英文名"], it["资源路径"],
                         " ".join(it["可用阶段"]), " ".join(it["可用阶段名"]),
-                        it["分组"], it["详细度"], it["文件名"]])
+                        it["分组"], it["详细度"], it["文件名"], it["路径"]])
 
     # ---- 报告 ----
     report = ["# 索引核对报告", "",

@@ -69,7 +69,9 @@ def strip_num(t):
 
 
 # 默认展开的小节：标题以这些词开头时用 <details open>
-OPEN_BY_DEFAULT = ("1. 用途", "2. 官方说明")
+# A/B 篇：用途、官方说明。C 篇（参数手册）：一页速览与导读，其余是查阅用的，默认收起。
+OPEN_BY_DEFAULT = ("1. 用途", "2. 官方说明",
+                   "0. 一页速览", "1. 什么是「固有」", "1. 怎么用这份文档")
 
 
 def render(node):
@@ -138,14 +140,18 @@ def process(path):
 def main():
     dry = "--dry" in sys.argv
     changed = []
-    for f in sorted(os.listdir(ROOT)):
-        if not f.endswith(".md") or not re.match(r"[AB]\d+_", f):
-            continue
-        p = os.path.join(ROOT, f)
+    targets = []
+    for d, pat in (("A_详版", r"[AB]\d+_"), ("B_基础版", r"[AB]\d+_"), ("C_参数", r"C\d+_")):
+        dp = os.path.join(ROOT, d)
+        if os.path.isdir(dp):
+            targets += [(d, f) for f in sorted(os.listdir(dp))
+                        if f.endswith(".md") and re.match(pat, f)]
+    for d, f in targets:
+        p = os.path.join(ROOT, d, f)
         new = process(p)
         old = open(p, encoding="utf-8").read()
         if new != old:
-            changed.append(f)
+            changed.append(f"{d}/{f}")
             if not dry:
                 open(p, "w", encoding="utf-8", newline="").write(new)
     print(("DRY " if dry else "") + f"refold {len(changed)} 篇")
